@@ -25,3 +25,4 @@
 - [x] Create `deploy/package.json` and ESM scripts: `deploy/scripts/migrate-turso.mjs`, `deploy/scripts/verify.mjs` (`--dry-run`), and `deploy/scripts/deploy.mjs`.
 - [x] Create `.github/workflows/cicd.yml` running `verify.mjs --dry-run` on PRs and `deploy.mjs --env=production` on push to `main`.
 - [x] Run `node deploy/scripts/verify.mjs --dry-run` end-to-end to confirm all 4 milestones pass.
+- [x] Deploy frontend to GitHub Pages (`.github/workflows/pages.yml`, base-href subpath + SPA 404 fallback, deploy-configurable `API_BASE_URL` repo variable) — live at https://mester2023.github.io/grocery-ai-app-opencode-2026/; backend hosted on Render (https://grocery-ai-app-backend.onrender.com, `render.yaml` Blueprint) and `API_BASE_URL` repo variable set to `https://grocery-ai-app-backend.onrender.com/api` with Pages redeployed/verified calling it.
