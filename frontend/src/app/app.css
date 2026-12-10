@@ -1,16 +1,27 @@
 :host {
   display: block;
   min-height: 100dvh;
+  /* Above the fixed body::before/::after orbs (z-index 0 in styles.css):
+     content paints over the orbs, frosted panels blur them behind glass. */
+  position: relative;
+  z-index: 1;
 }
 .footer {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 20px 16px 32px;
+  /* Full-width frosted strip; horizontal padding keeps the text aligned to
+     the same 1240px measure as the header/grid on wide screens. */
+  padding: 20px max(16px, calc((100vw - 1240px) / 2 + 16px)) 32px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  color: #94a3b8;
+  color: #8494a7;
   font-size: 0.8rem;
-  border-top: 1px solid #e5eadf;
+  /* Frosted footer strip over the saturated orb backdrop. */
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  backdrop-filter: var(--glass-blur-soft);
+  border-top: 1px solid var(--glass-border-light);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -8px 28px rgba(20, 83, 45, 0.12);
 }

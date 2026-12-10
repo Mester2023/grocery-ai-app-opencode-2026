@@ -80,19 +80,27 @@ import { CartStore } from '../../store/cart.store';
   styles: [
     `
       .card {
-        background: #fff;
-        border: 1px solid #e5eadf;
-        border-radius: 16px;
+        /* Clearly translucent so the saturated orbs behind the grid blur
+           through every card (single blur per card only — no nested blur
+           on the small controls inside, as before). */
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-card);
         overflow: hidden;
         display: flex;
         flex-direction: column;
+        box-shadow: var(--glass-shadow-sm);
         transition:
-          transform 0.15s ease,
-          box-shadow 0.15s ease;
+          transform 0.25s var(--ease-apple),
+          box-shadow 0.25s var(--ease-apple),
+          background-color 0.25s ease;
       }
       .card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 28px rgba(31, 68, 34, 0.12);
+        transform: translateY(-3px);
+        background: var(--glass-bg-strong);
+        box-shadow: var(--glass-shadow);
       }
       .card.oos {
         opacity: 0.82;
@@ -102,7 +110,15 @@ import { CartStore } from '../../store/cart.store';
         height: 120px;
         display: grid;
         place-items: center;
-        background: linear-gradient(150deg, #eef6e6, #f8faf3);
+        background: linear-gradient(
+          150deg,
+          rgba(134, 239, 172, 0.62),
+          rgba(254, 249, 195, 0.55) 58%,
+          rgba(255, 255, 255, 0.45)
+        );
+        box-shadow:
+          inset 0 -1px 0 var(--glass-border-light),
+          inset 0 1px 0 rgba(255, 255, 255, 0.75);
       }
       .visual img {
         max-height: 100%;
@@ -115,12 +131,18 @@ import { CartStore } from '../../store/cart.store';
         position: absolute;
         top: 10px;
         left: 10px;
-        background: #dc2626;
+        background: rgba(220, 38, 38, 0.92);
+        -webkit-backdrop-filter: blur(6px) saturate(1.3);
+        backdrop-filter: blur(6px) saturate(1.3);
         color: #fff;
         font-size: 0.72rem;
         font-weight: 800;
-        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: var(--radius-pill);
         padding: 4px 9px;
+        box-shadow:
+          0 4px 12px rgba(220, 38, 38, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
       }
       .diet-dot {
         position: absolute;
@@ -130,16 +152,18 @@ import { CartStore } from '../../store/cart.store';
         font-weight: 800;
         color: #15803d;
         border: 1.5px solid #15803d;
-        border-radius: 4px;
+        border-radius: 6px;
         padding: 2px 5px;
-        background: #fff;
+        background: rgba(255, 255, 255, 0.82);
+        -webkit-backdrop-filter: blur(6px) saturate(1.3);
+        backdrop-filter: blur(6px) saturate(1.3);
       }
       .diet-dot.nonveg {
         color: #b91c1c;
         border-color: #b91c1c;
       }
       .body {
-        padding: 14px;
+        padding: 16px;
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -159,28 +183,33 @@ import { CartStore } from '../../store/cart.store';
         letter-spacing: 0.04em;
       }
       .tag {
-        background: #eef6e6;
+        background: rgba(238, 246, 230, 0.78);
+        border: 1px solid rgba(101, 163, 13, 0.22);
         color: #3f6212;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         padding: 2px 8px;
         font-weight: 700;
       }
       .tag.organic {
-        background: #fef9c3;
+        background: rgba(254, 249, 195, 0.8);
+        border-color: rgba(161, 98, 7, 0.22);
         color: #854d0e;
       }
       .tag.low {
-        background: #ffedd5;
+        background: rgba(255, 237, 213, 0.85);
+        border-color: rgba(154, 52, 18, 0.22);
         color: #9a3412;
       }
       .tag.out {
-        background: #fee2e2;
+        background: rgba(254, 226, 226, 0.85);
+        border-color: rgba(153, 27, 27, 0.2);
         color: #991b1b;
       }
       .name {
         margin: 0;
         font-size: 1rem;
-        line-height: 1.25;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
         color: #1e293b;
       }
       .desc {
@@ -206,11 +235,22 @@ import { CartStore } from '../../store/cart.store';
       .pack-select {
         font: inherit;
         font-size: 0.86rem;
-        padding: 8px 10px;
-        border-radius: 10px;
-        border: 1px solid #cbd5c0;
-        background: #fbfdf9;
+        padding: 9px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--glass-border-strong);
+        /* Stronger fill than other glass controls: the open option list is
+           rendered by the OS and must stay fully legible. */
+        background: var(--glass-bg-strong);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
         width: 100%;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .pack-select:focus {
+        border-color: rgba(21, 128, 61, 0.5);
+        box-shadow: var(--focus-ring);
+        outline: none;
       }
       .price-row {
         display: flex;
@@ -239,26 +279,49 @@ import { CartStore } from '../../store/cart.store';
       .sub-btn {
         margin-top: 8px;
         border: 0;
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 11px 14px;
         font: inherit;
         font-weight: 800;
         font-size: 0.9rem;
         cursor: pointer;
         width: 100%;
+        transition:
+          transform 0.18s var(--ease-apple),
+          background-color 0.18s ease,
+          color 0.18s ease,
+          box-shadow 0.18s ease,
+          filter 0.18s ease;
+      }
+      .add-btn:active,
+      .sub-btn:active {
+        transform: scale(0.98);
       }
       .add-btn {
-        background: #fff;
+        /* Translucent fill only (no own backdrop blur): the card already
+           blurs the page behind it, and a blur per card in a 25-item grid
+           is the biggest scroll-jank risk. Hover fills solid green. */
+        background: var(--glass-bg-soft);
         color: #15803d;
         border: 1.5px solid #15803d;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .add-btn:hover {
         background: #15803d;
         color: #fff;
+        box-shadow:
+          0 6px 16px rgba(21, 128, 61, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.25);
       }
       .sub-btn {
-        background: linear-gradient(135deg, #7c3aed, #2563eb);
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.94), rgba(37, 99, 235, 0.94));
         color: #fff;
+        box-shadow:
+          0 6px 18px rgba(99, 60, 200, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .sub-btn:hover {
+        filter: brightness(1.06);
       }
       .stepper {
         margin-top: 8px;
@@ -267,21 +330,28 @@ import { CartStore } from '../../store/cart.store';
         justify-content: space-between;
         background: #15803d;
         color: #fff;
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 6px;
         font-weight: 800;
         font-size: 0.9rem;
+        box-shadow:
+          0 6px 16px rgba(21, 128, 61, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.25);
       }
       .stepper button {
         border: 0;
-        background: #fff;
+        background: rgba(255, 255, 255, 0.92);
         color: #15803d;
         width: 34px;
         height: 34px;
-        border-radius: 9px;
+        border-radius: 10px;
         font-size: 1.1rem;
         font-weight: 800;
         cursor: pointer;
+        transition: transform 0.15s var(--ease-apple);
+      }
+      .stepper button:active {
+        transform: scale(0.92);
       }
     `,
   ],

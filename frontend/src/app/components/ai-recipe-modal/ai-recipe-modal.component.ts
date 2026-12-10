@@ -106,7 +106,11 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
       .backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.5);
+        background: var(--glass-dim);
+        /* Was blur(8px) saturate(1.25) — barely perceptible. Now the page
+           behind either AI modal frosts heavily and saturates. */
+        -webkit-backdrop-filter: blur(18px) saturate(1.7);
+        backdrop-filter: blur(18px) saturate(1.7);
         z-index: 60;
       }
       .modal {
@@ -116,11 +120,30 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
         width: min(640px, calc(100vw - 24px));
         max-height: calc(100dvh - 40px);
         overflow-y: auto;
-        background: #fff;
-        border-radius: 20px;
+        background: linear-gradient(
+          160deg,
+          rgba(237, 233, 254, 0.68),
+          rgba(255, 255, 255, 0.68) 52%,
+          rgba(220, 252, 231, 0.62)
+        );
+        -webkit-backdrop-filter: var(--glass-blur-strong);
+        backdrop-filter: var(--glass-blur-strong);
+        border: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-panel);
         z-index: 61;
-        padding: 22px;
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+        padding: 24px;
+        box-shadow: var(--glass-shadow-lg);
+        animation: pop-in 0.28s var(--ease-apple);
+      }
+      @keyframes pop-in {
+        from {
+          transform: translate(-50%, -48%) scale(0.97);
+          opacity: 0.4;
+        }
+        to {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
       }
       .modal-head {
         display: flex;
@@ -131,6 +154,7 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
       .modal-head h2 {
         margin: 0;
         font-size: 1.3rem;
+        letter-spacing: -0.02em;
       }
       .modal-head p {
         margin: 4px 0 0;
@@ -138,13 +162,18 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
         font-size: 0.88rem;
       }
       .icon-btn {
-        border: 0;
-        background: #f1f5ef;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg-soft);
         width: 36px;
         height: 36px;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         cursor: pointer;
         flex-shrink: 0;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition: transform 0.15s var(--ease-apple);
+      }
+      .icon-btn:active {
+        transform: scale(0.92);
       }
       .label {
         display: block;
@@ -157,10 +186,21 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
       input[type='number'] {
         width: 100%;
         font: inherit;
-        padding: 11px 12px;
-        border: 1px solid #cbd5c0;
-        border-radius: 12px;
+        padding: 12px 13px;
+        border: 1px solid var(--glass-border-strong);
+        border-radius: 14px;
+        background: var(--glass-bg-soft);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
         box-sizing: border-box;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      textarea:focus,
+      input[type='number']:focus {
+        border-color: rgba(124, 58, 237, 0.45);
+        box-shadow: var(--focus-ring);
+        outline: none;
       }
       .row {
         max-width: 180px;
@@ -172,27 +212,55 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
         margin: 12px 0;
       }
       .chip {
-        border: 1px solid #c4b5fd;
-        background: #f5f3ff;
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        background: rgba(245, 243, 255, 0.72);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
         color: #5b21b6;
-        border-radius: 999px;
-        padding: 7px 12px;
+        border-radius: var(--radius-pill);
+        padding: 8px 13px;
         font: inherit;
         font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        transition:
+          transform 0.15s var(--ease-apple),
+          background-color 0.15s ease;
+      }
+      .chip:hover {
+        background: rgba(237, 233, 254, 0.9);
+        transform: translateY(-1px);
+      }
+      .chip:active {
+        transform: scale(0.97);
       }
       .primary,
       .add-all {
         width: 100%;
         border: 0;
-        border-radius: 12px;
-        padding: 13px 16px;
+        border-radius: var(--radius-pill);
+        padding: 14px 18px;
         font: inherit;
         font-weight: 800;
         cursor: pointer;
         color: #fff;
-        background: linear-gradient(135deg, #7c3aed, #2563eb);
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.94), rgba(37, 99, 235, 0.94));
+        box-shadow:
+          0 8px 22px rgba(99, 60, 200, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        transition:
+          transform 0.18s var(--ease-apple),
+          filter 0.18s ease,
+          opacity 0.18s ease;
+      }
+      .primary:not(:disabled):hover,
+      .add-all:hover {
+        filter: brightness(1.06);
+      }
+      .primary:not(:disabled):active,
+      .add-all:active {
+        transform: scale(0.98);
       }
       .primary:disabled {
         opacity: 0.55;
@@ -200,15 +268,15 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
       }
       .error {
         color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 10px;
-        padding: 10px 12px;
+        background: rgba(254, 242, 242, 0.82);
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        border-radius: 14px;
+        padding: 11px 13px;
         font-size: 0.88rem;
       }
       .result {
         margin-top: 18px;
-        border-top: 1px dashed #dbe5d2;
+        border-top: 1px solid var(--glass-border);
         padding-top: 14px;
       }
       .result-head {
@@ -222,9 +290,10 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
         font-size: 1.05rem;
       }
       .source {
-        background: #ede9fe;
+        background: rgba(237, 233, 254, 0.8);
+        border: 1px solid rgba(139, 92, 246, 0.3);
         color: #5b21b6;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         padding: 3px 10px;
         font-size: 0.72rem;
         font-weight: 800;
@@ -250,10 +319,14 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        border: 1px solid #e5eadf;
-        border-radius: 12px;
-        padding: 10px 12px;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 12px 13px;
         font-size: 0.86rem;
+        box-shadow: var(--glass-shadow-sm);
       }
       .items li div:first-child {
         display: flex;
@@ -275,13 +348,25 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
       }
       .item-side button {
         border: 1.5px solid #15803d;
-        background: #fff;
+        background: rgba(255, 255, 255, 0.7);
         color: #15803d;
-        border-radius: 8px;
-        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        padding: 6px 14px;
         font: inherit;
         font-weight: 800;
         cursor: pointer;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        transition:
+          transform 0.15s var(--ease-apple),
+          background-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .item-side button:hover {
+        background: #15803d;
+        color: #fff;
+      }
+      .item-side button:active {
+        transform: scale(0.95);
       }
       .empty {
         color: #64748b;
@@ -290,9 +375,26 @@ const QUICK_PROMPTS = ['Masala Dosa & Sambar for 4', 'Dal Tadka for 2', 'Aloo Pa
       .unmatched {
         font-size: 0.82rem;
         color: #9a3412;
-        background: #fff7ed;
-        border-radius: 10px;
-        padding: 9px 12px;
+        background: rgba(255, 247, 237, 0.82);
+        border: 1px solid rgba(154, 52, 18, 0.18);
+        border-radius: 14px;
+        padding: 10px 13px;
+      }
+      @media (max-width: 640px) {
+        .modal {
+          padding: 18px 16px;
+          border-radius: 20px;
+        }
+        .items li {
+          flex-direction: column;
+        }
+        .item-side {
+          flex-direction: row;
+          align-items: center;
+        }
+        .item-side button {
+          margin-left: auto;
+        }
       }
     `,
   ],

@@ -1,4 +1,66 @@
-/* Global styles — BigBasket-inspired green-on-white storefront. */
+/*
+ * Global styles — BigBasket-inspired green-on-white storefront, refined with
+ * an Apple-style frosted / matte glass treatment.
+ *
+ * Design tokens live here so components share one matte language:
+ * translucent surfaces, blur+saturate, hairline translucent borders and soft
+ * layered shadows. Solid BigBasket greens remain the identity/accent colour;
+ * glass is the neutral surface, never a rebrand of the brand colour.
+ * Components reference these variables (with solid fallbacks below) instead
+ * of scattering one-off rgba()/blur() values.
+ */
+
+:root {
+  /* Native controls (pack-size <select>, scrollbars, number inputs) render
+     light-on-light consistently with the glass surfaces. */
+  color-scheme: light;
+
+  /* BigBasket identity (unchanged hues, now tokenised for reuse). */
+  --bb-green-900: #14532d;
+  --bb-green-700: #15803d;
+  --bb-green-600: #65a30d;
+  --bb-ink: #1e293b;
+  --bb-muted: #64748b;
+
+  /* Frosted glass surfaces — deliberately UNMISTAKABLE (fixed after the
+     "I cannot see any blur" report): clearly translucent tints so the
+     saturated page orbs behind every panel show through and visibly blur.
+     Opacity is tuned, not maximised: dark ink text (#1e293b / #14532d)
+     over these tints composited on the green/yellow backdrop keeps
+     AA contrast, while white/green edges + shadows read as glass. */
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-strong: rgba(255, 255, 255, 0.68);
+  --glass-bg-soft: rgba(255, 255, 255, 0.42);
+  --glass-bg-tint: rgba(190, 242, 153, 0.45);
+  /* Green-tinted hairline for inner elements on light glass… */
+  --glass-border: rgba(20, 83, 45, 0.28);
+  --glass-border-strong: rgba(20, 83, 45, 0.38);
+  /* …and a bright translucent-white edge for outer panels (header, hero,
+     drawer, modals) where the coloured backdrop shows through. */
+  --glass-border-light: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(20px) saturate(1.75);
+  --glass-blur-strong: blur(24px) saturate(1.8);
+  --glass-blur-soft: blur(14px) saturate(1.6);
+  --glass-dim: rgba(10, 47, 26, 0.45);
+
+  /* Layered shadows: ambient wash + top highlight + inner white rim that
+     sells the sheet-of-glass edge at a glance. */
+  --glass-shadow:
+    0 12px 36px rgba(20, 83, 45, 0.18), 0 2px 8px rgba(20, 83, 45, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --glass-shadow-lg:
+    0 28px 72px rgba(15, 35, 22, 0.28), 0 6px 20px rgba(20, 83, 45, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  --glass-shadow-sm:
+    0 4px 18px rgba(20, 83, 45, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus-ring: 0 0 0 3px rgba(21, 128, 61, 0.22);
+}
 
 *,
 *::before,
@@ -22,17 +84,194 @@ body {
     Helvetica,
     Arial,
     sans-serif;
-  background: #f7f8f3;
-  color: #1e293b;
+  /* Rich saturated BigBasket backdrop so frosted surfaces have COLOUR to
+     blur — this is the actual fix for "no visible blur": blur(20px) over
+     near-white is invisible, the same blur+saturate over these green /
+     yellow orbs is unmistakable. Fixed attachment keeps the orbs under the
+     sticky header and behind the hero / product grid while scrolling.
+     Brand hues only: deep green #15803d, lime #65a30d, yellow #facc15. */
+  background-color: #cfe8ba;
+  background-image:
+    /* Subtle crisp dot texture: sharp in the gaps, visibly softened where
+       a frosted panel sits over it — high-frequency detail is what makes
+       backdrop blur perceptible (a perfectly smooth gradient blurs to
+       itself). Kept faint so it reads as texture, not noise. */
+    radial-gradient(rgba(20, 83, 45, 0.13) 2px, transparent 2.6px),
+    radial-gradient(rgba(161, 98, 7, 0.15) 2.5px, transparent 3.1px),
+    radial-gradient(circle at 6% -6%, rgba(21, 128, 61, 0.5), transparent 36%),
+    radial-gradient(circle at 94% 0%, rgba(250, 204, 21, 0.6), transparent 33%),
+    radial-gradient(circle at 82% 34%, rgba(101, 163, 13, 0.36), transparent 32%),
+    radial-gradient(circle at 10% 58%, rgba(74, 222, 128, 0.38), transparent 36%),
+    radial-gradient(circle at 90% 82%, rgba(250, 204, 21, 0.36), transparent 32%),
+    radial-gradient(circle at 26% 92%, rgba(101, 163, 13, 0.32), transparent 34%),
+    linear-gradient(180deg, #b7df9d 0%, #d9efc2 30%, #eef7dc 58%, #e2f2c6 100%);
+  background-size:
+    30px 30px,
+    46px 46px,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto;
+  background-position:
+    0 0,
+    15px 23px,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+  background-attachment: fixed;
+  color: var(--bb-ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Decorative gradient orbs (CSS only, behind all content, non-interactive).
+   app-root sits above them (see app.css :host z-index), so they are only
+   seen directly in the gaps between cards and — crucially — blurred
+   through every frosted panel: sticky header, hero, cards, drawer, modals. */
+body::before {
+  content: '';
+  position: fixed;
+  top: -190px;
+  left: -130px;
+  width: 580px;
+  height: 580px;
+  border-radius: 50%;
+  /* Fairly defined edge (colour held to 58%, gone by 66%): the orb edge
+     stays crisp in the page gaps and visibly softens inside frosted
+     panels crossing it — with only a whisper of its own blur. */
+  background: radial-gradient(
+    circle,
+    rgba(21, 128, 61, 0.65) 0%,
+    rgba(101, 163, 13, 0.45) 58%,
+    transparent 67%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: -150px;
+  right: -110px;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 204, 21, 0.8) 0%,
+    rgba(132, 204, 22, 0.42) 58%,
+    transparent 67%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: 0;
 }
 
 button {
   font-family: inherit;
+  -webkit-tap-highlight-color: rgba(21, 128, 61, 0.18);
 }
 
 input,
 select,
 textarea {
   font-family: inherit;
+}
+
+::selection {
+  background: rgba(101, 163, 13, 0.28);
+}
+
+/* Visible, on-brand keyboard focus everywhere glass sits. */
+:focus-visible {
+  outline: 2px solid rgba(21, 128, 61, 0.7);
+  outline-offset: 2px;
+}
+
+/* Shared frosted surface utility (panels that need no bespoke layout). */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-light);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Fallback: where backdrop-filter is unavailable, glass variables collapse
+   to opaque surfaces so text/layout never depend on transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-bg-soft: #fdfefa;
+    --glass-bg-tint: #f0f9eb;
+    --glass-border-light: rgba(20, 83, 45, 0.35);
+    --glass-blur: none;
+    --glass-blur-strong: none;
+    --glass-blur-soft: none;
+  }
+}
+
+/* Respect users who prefer reduced transparency: matte becomes solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-bg-soft: #fdfefa;
+    --glass-bg-tint: #f0f9eb;
+    --glass-border-light: rgba(20, 83, 45, 0.35);
+    --glass-blur: none;
+    --glass-blur-strong: none;
+    --glass-blur-soft: none;
+    --glass-dim: rgba(16, 32, 22, 0.6);
+  }
+
+  /* Orbs stay as plain decoration but lose their glow through solid glass. */
+  body::before,
+  body::after {
+    opacity: 0.35;
+  }
+}
+
+/* Slim, translucent scrollbars for the drawer / modals / chip rail so the
+   glass stays clean; the page scrollbar is untouched. */
+.drawer,
+.modal,
+.categories {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 83, 45, 0.35) transparent;
+}
+
+/* Small screens: ease the blur radius down — large blur radii over a full
+   viewport are the main scroll-jank risk on low-end phones, and the matte
+   translucency (the visible part of the effect) is unchanged. */
+@media (max-width: 640px) {
+  :root {
+    /* Still clearly frosted on phones — just a lighter radius so large
+       panels do not jank low-end scrolling (was 8px soft, too faint). */
+    --glass-blur: blur(16px) saturate(1.6);
+    --glass-blur-strong: blur(20px) saturate(1.7);
+    --glass-blur-soft: blur(12px) saturate(1.5);
+  }
+}
+
+/* Respect reduced motion: hover lifts / drawer & modal entrances settle. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -69,7 +69,9 @@ import { CartStore } from '../../store/cart.store';
       .backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.5);
+        background: var(--glass-dim);
+        -webkit-backdrop-filter: blur(18px) saturate(1.7);
+        backdrop-filter: blur(18px) saturate(1.7);
         z-index: 60;
       }
       .modal {
@@ -79,11 +81,30 @@ import { CartStore } from '../../store/cart.store';
         width: min(620px, calc(100vw - 24px));
         max-height: calc(100dvh - 40px);
         overflow-y: auto;
-        background: #fff;
-        border-radius: 20px;
+        background: linear-gradient(
+          160deg,
+          rgba(220, 252, 231, 0.66),
+          rgba(255, 255, 255, 0.68) 52%,
+          rgba(254, 249, 195, 0.6)
+        );
+        -webkit-backdrop-filter: var(--glass-blur-strong);
+        backdrop-filter: var(--glass-blur-strong);
+        border: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-panel);
         z-index: 61;
-        padding: 22px;
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+        padding: 24px;
+        box-shadow: var(--glass-shadow-lg);
+        animation: pop-in 0.28s var(--ease-apple);
+      }
+      @keyframes pop-in {
+        from {
+          transform: translate(-50%, -48%) scale(0.97);
+          opacity: 0.4;
+        }
+        to {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
       }
       .modal-head {
         display: flex;
@@ -94,6 +115,7 @@ import { CartStore } from '../../store/cart.store';
       .modal-head h2 {
         margin: 0;
         font-size: 1.3rem;
+        letter-spacing: -0.02em;
       }
       .modal-head p {
         margin: 4px 0 0;
@@ -101,13 +123,18 @@ import { CartStore } from '../../store/cart.store';
         font-size: 0.88rem;
       }
       .icon-btn {
-        border: 0;
-        background: #f1f5ef;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg-soft);
         width: 36px;
         height: 36px;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         cursor: pointer;
         flex-shrink: 0;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition: transform 0.15s var(--ease-apple);
+      }
+      .icon-btn:active {
+        transform: scale(0.92);
       }
       .state {
         color: #475569;
@@ -116,10 +143,10 @@ import { CartStore } from '../../store/cart.store';
       }
       .error {
         color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 10px;
-        padding: 10px 12px;
+        background: rgba(254, 242, 242, 0.82);
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        border-radius: 14px;
+        padding: 11px 13px;
         font-size: 0.88rem;
       }
       .original {
@@ -127,18 +154,22 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         flex-direction: column;
         gap: 3px;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 12px;
-        padding: 12px 14px;
+        background: rgba(254, 242, 242, 0.7);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        border-radius: 16px;
+        padding: 13px 15px;
         font-size: 0.88rem;
         color: #7f1d1d;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       }
       .source {
         align-self: flex-start;
-        background: #ede9fe;
+        background: rgba(237, 233, 254, 0.8);
+        border: 1px solid rgba(139, 92, 246, 0.3);
         color: #5b21b6;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         padding: 2px 9px;
         font-size: 0.7rem;
         font-weight: 800;
@@ -155,9 +186,20 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        border: 1px solid #e5eadf;
-        border-radius: 14px;
-        padding: 12px 14px;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 13px 15px;
+        box-shadow: var(--glass-shadow-sm);
+        transition:
+          transform 0.18s var(--ease-apple),
+          background-color 0.18s ease;
+      }
+      .list li:hover {
+        background: var(--glass-bg-strong);
+        transform: translateY(-1px);
       }
       .sub-info {
         display: flex;
@@ -170,9 +212,10 @@ import { CartStore } from '../../store/cart.store';
         color: #334155;
       }
       .tag {
-        background: #dcfce7;
+        background: rgba(220, 252, 231, 0.85);
+        border: 1px solid rgba(21, 128, 61, 0.25);
         color: #166534;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         padding: 2px 8px;
         font-size: 0.68rem;
         font-weight: 800;
@@ -207,13 +250,42 @@ import { CartStore } from '../../store/cart.store';
       }
       .sub-side button {
         border: 1.5px solid #15803d;
-        background: #fff;
+        background: rgba(255, 255, 255, 0.7);
         color: #15803d;
-        border-radius: 9px;
-        padding: 7px 14px;
+        border-radius: var(--radius-pill);
+        padding: 8px 16px;
         font: inherit;
         font-weight: 800;
         cursor: pointer;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        transition:
+          transform 0.15s var(--ease-apple),
+          background-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .sub-side button:hover {
+        background: #15803d;
+        color: #fff;
+      }
+      .sub-side button:active {
+        transform: scale(0.95);
+      }
+      @media (max-width: 640px) {
+        .modal {
+          padding: 18px 16px;
+          border-radius: 20px;
+        }
+        .list li {
+          flex-direction: column;
+        }
+        .sub-side {
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+        }
+        .sub-side button {
+          margin-left: auto;
+        }
       }
     `,
   ],

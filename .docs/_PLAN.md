@@ -19,6 +19,7 @@
 - [x] Scaffold Angular 18+ standalone app in `frontend/` (`apiBaseUrl: 'http://localhost:8000/api'`).
 - [x] Build Signal-based `CartStore`, Category/Search header, Product Cards with pack-size `<select>` & `% OFF` badges, Slide-over Cart Drawer with ₹499 free-delivery bar, AI Recipe Modal, AI Out-of-Stock Substitutes, Checkout with delivery slots, and Order Tracker.
 - [x] Verify production build passes (`npm run build` in `frontend/`).
+- [x] Refine UI with frosted-glass effect (`backdrop-filter` on header, hero/filter bar, product cards, cart drawer, AI modals, checkout/tracker, footer) while retaining BigBasket green/white/yellow theme, with `@supports`/`prefers-reduced-transparency` fallbacks. Strengthened (24px blur/1.8 saturate + saturated backdrop) so blur is visible; app relaunched fresh on :4200/:8000.
 
 ## Milestone 4: Node.js Deploy Engine & CI/CD Layer (`@cicd-agent`)
 - [x] Create `deploy/package.json` and ESM scripts: `deploy/scripts/migrate-turso.mjs`, `deploy/scripts/verify.mjs` (`--dry-run`), and `deploy/scripts/deploy.mjs`.

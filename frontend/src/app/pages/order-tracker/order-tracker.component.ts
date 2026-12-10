@@ -104,8 +104,9 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
         padding: 24px 16px 56px;
       }
       h1 {
-        color: #14532d;
+        color: var(--bb-green-900);
         margin: 0 0 16px;
+        letter-spacing: -0.03em;
       }
       .lookup {
         display: flex;
@@ -115,41 +116,75 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
       .lookup input {
         flex: 1;
         font: inherit;
-        padding: 13px 15px;
-        border: 1.5px solid #cbd5c0;
-        border-radius: 13px;
+        padding: 14px 16px;
+        border: 1px solid var(--glass-border-strong);
+        border-radius: var(--radius-pill);
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
         text-transform: uppercase;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .lookup input:focus {
+        border-color: rgba(21, 128, 61, 0.5);
+        box-shadow: var(--focus-ring);
+        outline: none;
       }
       .lookup button {
         border: 0;
-        background: #14532d;
+        background: var(--bb-green-900);
         color: #fff;
-        border-radius: 13px;
-        padding: 13px 22px;
+        border-radius: var(--radius-pill);
+        padding: 13px 24px;
         font: inherit;
         font-weight: 800;
         cursor: pointer;
+        box-shadow:
+          0 8px 20px rgba(20, 83, 45, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition:
+          transform 0.18s var(--ease-apple),
+          filter 0.18s ease,
+          opacity 0.18s ease;
+      }
+      .lookup button:not(:disabled):hover {
+        filter: brightness(1.08);
+      }
+      .lookup button:not(:disabled):active {
+        transform: scale(0.97);
       }
       .lookup button:disabled {
         opacity: 0.55;
       }
       .error {
         color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 12px;
-        padding: 12px 14px;
+        background: rgba(254, 242, 242, 0.82);
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        border-radius: 16px;
+        padding: 13px 15px;
       }
       .hint {
         color: #64748b;
         text-align: center;
-        padding: 24px;
+        padding: 26px;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--glass-shadow-sm);
       }
       .card {
-        background: #fff;
-        border: 1px solid #e5eadf;
-        border-radius: 18px;
-        padding: 22px;
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-panel);
+        padding: 24px;
+        box-shadow: var(--glass-shadow);
       }
       .card-head {
         display: flex;
@@ -168,10 +203,14 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
         margin: 6px 0;
       }
       .status {
-        background: #dcfce7;
+        background: rgba(220, 252, 231, 0.85);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid rgba(21, 128, 61, 0.28);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
         color: #166534;
-        border-radius: 999px;
-        padding: 7px 15px;
+        border-radius: var(--radius-pill);
+        padding: 8px 16px;
         font-weight: 800;
         font-size: 0.85rem;
       }
@@ -195,12 +234,16 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
         font-weight: 600;
       }
       .steps .dot {
-        width: 34px;
-        height: 34px;
-        border-radius: 999px;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-pill);
         display: grid;
         place-items: center;
-        background: #e2e8f0;
+        background: rgba(226, 232, 240, 0.75);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
         color: #64748b;
         font-weight: 800;
       }
@@ -209,10 +252,16 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
       }
       .steps li.done .dot {
         background: #15803d;
+        border-color: transparent;
         color: #fff;
+        box-shadow:
+          0 6px 16px rgba(21, 128, 61, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
       }
       .steps li.current .dot {
-        box-shadow: 0 0 0 4px #bbf7d0;
+        box-shadow:
+          0 0 0 5px rgba(187, 247, 208, 0.75),
+          0 6px 16px rgba(21, 128, 61, 0.28);
       }
       table {
         width: 100%;
@@ -224,7 +273,7 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
       td {
         text-align: left;
         padding: 9px 8px;
-        border-bottom: 1px solid #eef2e8;
+        border-bottom: 1px solid var(--glass-border);
       }
       th {
         color: #64748b;
@@ -238,7 +287,7 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
       }
       .bill {
         margin-top: 14px;
-        border-top: 1px dashed #dbe5d2;
+        border-top: 1px solid var(--glass-border);
         padding-top: 10px;
       }
       .bill div {
@@ -254,7 +303,7 @@ export const ORDER_STEPS = ['Confirmed', 'Packed', 'Out for Delivery', 'Delivere
       .bill .total {
         font-weight: 800;
         font-size: 1.05rem;
-        border-top: 1px solid #e5eadf;
+        border-top: 1px solid var(--glass-border);
         margin-top: 6px;
         padding-top: 10px;
       }

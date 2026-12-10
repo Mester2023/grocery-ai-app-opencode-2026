@@ -122,7 +122,11 @@ import { CartStore } from '../../store/cart.store';
       .backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.45);
+        background: var(--glass-dim);
+        /* Was blur(6px) — far too weak to notice. Now the whole shop
+           behind the drawer visibly frosts and saturates. */
+        -webkit-backdrop-filter: blur(16px) saturate(1.7);
+        backdrop-filter: blur(16px) saturate(1.7);
         z-index: 50;
       }
       .drawer {
@@ -130,14 +134,26 @@ import { CartStore } from '../../store/cart.store';
         top: 0;
         right: 0;
         height: 100dvh;
-        width: min(430px, 100vw);
-        background: #fff;
+        width: min(438px, 100vw);
+        background: linear-gradient(
+          180deg,
+          rgba(220, 252, 231, 0.66),
+          rgba(255, 255, 255, 0.68) 55%,
+          rgba(254, 249, 195, 0.6)
+        );
+        -webkit-backdrop-filter: var(--glass-blur-strong);
+        backdrop-filter: var(--glass-blur-strong);
+        border-left: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-panel) 0 0 var(--radius-panel);
         z-index: 51;
-        box-shadow: -12px 0 32px rgba(15, 23, 42, 0.22);
+        box-shadow:
+          -24px 0 64px rgba(15, 35, 22, 0.28),
+          inset 1px 0 0 rgba(255, 255, 255, 0.9),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.35);
         display: flex;
         flex-direction: column;
         overflow-y: auto;
-        animation: slide-in 0.22s ease-out;
+        animation: slide-in 0.28s var(--ease-apple);
       }
       @keyframes slide-in {
         from {
@@ -153,35 +169,49 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 18px;
-        border-bottom: 1px solid #e5eadf;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--glass-border-light);
         position: sticky;
         top: 0;
-        background: #fff;
+        z-index: 1;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       }
       .drawer-head h2 {
         margin: 0;
         font-size: 1.15rem;
+        letter-spacing: -0.02em;
       }
       .count {
         color: #65a30d;
       }
       .icon-btn {
-        border: 0;
-        background: #f1f5ef;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg-soft);
         width: 36px;
         height: 36px;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         cursor: pointer;
         font-size: 1rem;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition: transform 0.15s var(--ease-apple);
+      }
+      .icon-btn:active {
+        transform: scale(0.92);
       }
       .delivery-box {
-        margin: 14px 18px 0;
-        background: #f7fbef;
-        border: 1px solid #d9e8c8;
-        border-radius: 14px;
-        padding: 12px 14px;
+        margin: 16px 18px 0;
+        background: var(--glass-bg-tint);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid rgba(101, 163, 13, 0.24);
+        border-radius: 18px;
+        padding: 14px 16px;
         font-size: 0.86rem;
+        line-height: 1.45;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .delivery-box p {
         margin: 0 0 8px;
@@ -192,8 +222,9 @@ import { CartStore } from '../../store/cart.store';
       }
       .progress {
         height: 10px;
-        background: #e2e8f0;
-        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.18);
+        box-shadow: inset 0 1px 3px rgba(20, 50, 30, 0.12);
+        border-radius: var(--radius-pill);
         overflow: hidden;
       }
       .progress-fill {
@@ -217,14 +248,26 @@ import { CartStore } from '../../store/cart.store';
         margin: 0;
       }
       .primary {
-        background: #14532d;
+        background: var(--bb-green-900);
         color: #fff;
         border: 0;
-        border-radius: 999px;
-        padding: 10px 18px;
+        border-radius: var(--radius-pill);
+        padding: 11px 20px;
         font: inherit;
         font-weight: 700;
         cursor: pointer;
+        box-shadow:
+          0 6px 18px rgba(20, 83, 45, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition:
+          transform 0.18s var(--ease-apple),
+          filter 0.18s ease;
+      }
+      .primary:hover {
+        filter: brightness(1.08);
+      }
+      .primary:active {
+        transform: scale(0.97);
       }
       .lines {
         list-style: none;
@@ -235,9 +278,13 @@ import { CartStore } from '../../store/cart.store';
         gap: 12px;
       }
       .line {
-        border: 1px solid #e5eadf;
-        border-radius: 14px;
-        padding: 12px;
+        /* Translucent layer over the already-frosted drawer (no own blur —
+           nested backdrop blurs compound and cost scroll performance). */
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 13px 14px;
+        box-shadow: var(--glass-shadow-sm);
       }
       .line-info {
         display: flex;
@@ -264,8 +311,10 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         align-items: center;
         gap: 10px;
-        border: 1px solid #15803d;
-        border-radius: 999px;
+        border: 1px solid rgba(21, 128, 61, 0.45);
+        background: rgba(255, 255, 255, 0.55);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        border-radius: var(--radius-pill);
         padding: 4px 8px;
         font-weight: 800;
         color: #14532d;
@@ -278,6 +327,10 @@ import { CartStore } from '../../store/cart.store';
         color: #15803d;
         cursor: pointer;
         width: 24px;
+        transition: transform 0.15s var(--ease-apple);
+      }
+      .stepper button:active {
+        transform: scale(0.85);
       }
       .line-total {
         font-weight: 800;
@@ -300,7 +353,7 @@ import { CartStore } from '../../store/cart.store';
       .coupon,
       .bill {
         margin: 0 18px 14px;
-        border-top: 1px dashed #dbe5d2;
+        border-top: 1px solid var(--glass-border);
         padding-top: 14px;
       }
       .coupon h3 {
@@ -314,20 +367,42 @@ import { CartStore } from '../../store/cart.store';
       .coupon-row input {
         flex: 1;
         font: inherit;
-        padding: 10px 12px;
-        border: 1px solid #cbd5c0;
-        border-radius: 10px;
+        padding: 11px 13px;
+        border: 1px solid var(--glass-border-strong);
+        border-radius: 14px;
+        background: var(--glass-bg-soft);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
         text-transform: uppercase;
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .coupon-row input:focus {
+        border-color: rgba(21, 128, 61, 0.5);
+        box-shadow: var(--focus-ring);
+        outline: none;
       }
       .coupon-row button {
         border: 0;
-        background: #65a30d;
+        background: var(--bb-green-600);
         color: #fff;
-        border-radius: 10px;
-        padding: 10px 16px;
+        border-radius: 14px;
+        padding: 10px 17px;
         font: inherit;
         font-weight: 700;
         cursor: pointer;
+        box-shadow:
+          0 5px 14px rgba(101, 163, 13, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        transition:
+          transform 0.15s var(--ease-apple),
+          filter 0.15s ease;
+      }
+      .coupon-row button:hover {
+        filter: brightness(1.07);
+      }
+      .coupon-row button:active {
+        transform: scale(0.97);
       }
       .coupon-row button:disabled {
         opacity: 0.6;
@@ -336,13 +411,16 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-        border-radius: 10px;
-        padding: 10px 12px;
+        background: rgba(240, 253, 244, 0.82);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid rgba(21, 128, 61, 0.28);
+        border-radius: 14px;
+        padding: 11px 13px;
         font-weight: 700;
         color: #166534;
         font-size: 0.88rem;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .applied button {
         border: 0;
@@ -373,7 +451,7 @@ import { CartStore } from '../../store/cart.store';
         font-weight: 700;
       }
       .bill .total {
-        border-top: 1px solid #e5eadf;
+        border-top: 1px solid var(--glass-border);
         margin-top: 6px;
         padding-top: 10px;
         font-size: 1.05rem;
@@ -385,6 +463,13 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         gap: 10px;
         align-items: center;
+        position: sticky;
+        bottom: 0;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        border-top: 1px solid var(--glass-border);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       }
       .clear {
         border: 0;
@@ -397,12 +482,31 @@ import { CartStore } from '../../store/cart.store';
       .checkout-btn {
         flex: 1;
         text-align: center;
-        background: #14532d;
+        background: var(--bb-green-900);
         color: #fff;
         text-decoration: none;
-        border-radius: 12px;
-        padding: 13px 16px;
+        border-radius: var(--radius-pill);
+        padding: 14px 16px;
         font-weight: 800;
+        box-shadow:
+          0 8px 20px rgba(20, 83, 45, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition:
+          transform 0.18s var(--ease-apple),
+          filter 0.18s ease;
+      }
+      .checkout-btn:hover {
+        filter: brightness(1.08);
+      }
+      .checkout-btn:active {
+        transform: scale(0.98);
+      }
+      @media (max-width: 480px) {
+        .drawer {
+          width: 100vw;
+          border-radius: 0;
+          border-left: 0;
+        }
       }
     `,
   ],

@@ -69,9 +69,23 @@ import { CartStore } from '../../store/cart.store';
         z-index: 40;
       }
       .header {
-        background: #fff;
-        border-bottom: 1px solid #e3e9dc;
-        box-shadow: 0 2px 14px rgba(31, 68, 34, 0.07);
+        /* Unmistakable frosted bar: green→white→yellow translucent tint over
+           the saturated fixed orbs, so scrolling content visibly blurs and
+           saturates underneath the sticky header. */
+        background: linear-gradient(
+          90deg,
+          rgba(187, 247, 208, 0.62),
+          rgba(255, 255, 255, 0.55) 45%,
+          rgba(254, 249, 195, 0.6)
+        );
+        -webkit-backdrop-filter: var(--glass-blur-strong);
+        backdrop-filter: var(--glass-blur-strong);
+        border-bottom: 1px solid var(--glass-border-light);
+        box-shadow:
+          0 10px 32px rgba(20, 83, 45, 0.18),
+          0 2px 8px rgba(20, 83, 45, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.55);
       }
       .topbar {
         max-width: 1240px;
@@ -98,7 +112,17 @@ import { CartStore } from '../../store/cart.store';
         color: #65a30d;
       }
       .brand-mark {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
+        line-height: 1;
+        padding: 7px 9px;
+        border-radius: 14px;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.8),
+          0 4px 12px rgba(20, 83, 45, 0.1);
       }
       .location {
         display: flex;
@@ -117,10 +141,22 @@ import { CartStore } from '../../store/cart.store';
         display: flex;
         align-items: center;
         gap: 8px;
-        background: #f1f5ef;
-        border: 1px solid #dbe5d2;
-        border-radius: 999px;
-        padding: 8px 14px;
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-pill);
+        padding: 9px 15px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 4px 14px rgba(20, 83, 45, 0.12);
+        transition:
+          box-shadow 0.2s var(--ease-apple),
+          border-color 0.2s ease;
+      }
+      .search:focus-within {
+        border-color: rgba(21, 128, 61, 0.45);
+        box-shadow: var(--focus-ring);
       }
       .search input {
         border: 0;
@@ -139,37 +175,79 @@ import { CartStore } from '../../store/cart.store';
       .ai-btn,
       .cart-btn {
         border: 0;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         padding: 9px 16px;
         font: inherit;
         font-weight: 700;
         font-size: 0.88rem;
         cursor: pointer;
+        transition:
+          transform 0.18s var(--ease-apple),
+          box-shadow 0.18s ease,
+          filter 0.18s ease;
+      }
+      .ai-btn:active,
+      .cart-btn:active {
+        transform: scale(0.97);
       }
       .ai-btn {
-        background: linear-gradient(135deg, #7c3aed, #2563eb);
+        /* Matte violet-blue: same AI identity, calmer than a neon gradient. */
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.94), rgba(37, 99, 235, 0.94));
         color: #fff;
+        box-shadow:
+          0 6px 18px rgba(99, 60, 200, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .ai-btn:hover {
+        filter: brightness(1.06);
       }
       .cart-btn {
-        background: #14532d;
+        background: var(--bb-green-900);
         color: #fff;
         position: relative;
+        box-shadow:
+          0 6px 18px rgba(20, 83, 45, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      .cart-btn:hover {
+        filter: brightness(1.08);
       }
       .cart-badge {
+        /* BigBasket yellow accent — kept solid for legibility on the green pill. */
         background: #facc15;
         color: #14532d;
         border-radius: 999px;
         padding: 1px 7px;
         font-size: 0.72rem;
+        font-weight: 800;
         margin-left: 6px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 2px 6px rgba(20, 83, 45, 0.35);
       }
       .nav-link {
         color: #14532d;
         font-weight: 700;
         font-size: 0.88rem;
         text-decoration: none;
-        padding: 9px 10px;
+        padding: 9px 14px;
         white-space: nowrap;
+        border-radius: var(--radius-pill);
+        border: 1px solid transparent;
+        transition:
+          background-color 0.18s ease,
+          border-color 0.18s ease,
+          transform 0.18s var(--ease-apple);
+      }
+      .nav-link:hover {
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border-color: var(--glass-border);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+      .nav-link:active {
+        transform: scale(0.97);
       }
       .categories {
         max-width: 1240px;
@@ -180,9 +258,11 @@ import { CartStore } from '../../store/cart.store';
         overflow-x: auto;
       }
       .cat-chip {
-        border: 1px solid #dbe5d2;
-        background: #f8faf6;
-        border-radius: 999px;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border-radius: var(--radius-pill);
         padding: 7px 14px;
         font: inherit;
         font-size: 0.84rem;
@@ -190,11 +270,27 @@ import { CartStore } from '../../store/cart.store';
         color: #334155;
         cursor: pointer;
         white-space: nowrap;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        transition:
+          transform 0.18s var(--ease-apple),
+          background-color 0.18s ease,
+          color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .cat-chip:hover {
+        transform: translateY(-1px);
+        background: var(--glass-bg-strong);
+      }
+      .cat-chip:active {
+        transform: scale(0.97);
       }
       .cat-chip.active {
-        background: #14532d;
-        border-color: #14532d;
+        background: var(--bb-green-900);
+        border-color: var(--bb-green-900);
         color: #fff;
+        box-shadow:
+          0 4px 14px rgba(20, 83, 45, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
       }
       @media (max-width: 640px) {
         .location {

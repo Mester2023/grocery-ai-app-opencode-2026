@@ -149,8 +149,9 @@ export const DELIVERY_SLOTS = [
         padding: 24px 16px 56px;
       }
       h1 {
-        color: #14532d;
+        color: var(--bb-green-900);
         margin: 0 0 18px;
+        letter-spacing: -0.03em;
       }
       .layout {
         display: grid;
@@ -165,10 +166,13 @@ export const DELIVERY_SLOTS = [
       }
       .form,
       .summary {
-        background: #fff;
-        border: 1px solid #e5eadf;
-        border-radius: 18px;
-        padding: 22px;
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border-light);
+        border-radius: var(--radius-panel);
+        padding: 24px;
+        box-shadow: var(--glass-shadow);
       }
       h2 {
         margin: 0 0 14px;
@@ -189,9 +193,19 @@ export const DELIVERY_SLOTS = [
       input:not([type='radio']) {
         font: inherit;
         font-weight: 400;
-        padding: 11px 12px;
-        border: 1px solid #cbd5c0;
-        border-radius: 11px;
+        padding: 12px 13px;
+        border: 1px solid var(--glass-border-strong);
+        border-radius: 14px;
+        background: var(--glass-bg-soft);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition:
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      input:not([type='radio']):focus {
+        border-color: rgba(21, 128, 61, 0.5);
+        box-shadow: var(--focus-ring);
+        outline: none;
       }
       .two {
         display: grid;
@@ -222,27 +236,41 @@ export const DELIVERY_SLOTS = [
         flex-direction: row;
         align-items: center;
         gap: 10px;
-        border: 1.5px solid #dbe5d2;
-        border-radius: 13px;
-        padding: 13px 14px;
+        border: 1.5px solid var(--glass-border);
+        background: var(--glass-bg-soft);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border-radius: 16px;
+        padding: 14px 15px;
         cursor: pointer;
         margin-bottom: 0;
         font-weight: 600;
         color: #1e293b;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        transition:
+          border-color 0.18s ease,
+          background-color 0.18s ease,
+          transform 0.15s var(--ease-apple);
+      }
+      .slot:hover {
+        border-color: rgba(21, 128, 61, 0.4);
       }
       .slot.active {
         border-color: #15803d;
-        background: #f0fdf4;
+        background: var(--glass-bg-tint);
+        box-shadow:
+          0 0 0 3px rgba(21, 128, 61, 0.12),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .slot input {
         accent-color: #15803d;
       }
       .error {
         color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 10px;
-        padding: 11px 13px;
+        background: rgba(254, 242, 242, 0.82);
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        border-radius: 14px;
+        padding: 12px 14px;
         font-size: 0.9rem;
         margin: 16px 0 0;
       }
@@ -250,14 +278,27 @@ export const DELIVERY_SLOTS = [
         margin-top: 18px;
         width: 100%;
         border: 0;
-        border-radius: 13px;
-        background: #14532d;
+        border-radius: var(--radius-pill);
+        background: var(--bb-green-900);
         color: #fff;
-        padding: 15px 18px;
+        padding: 16px 18px;
         font: inherit;
         font-weight: 800;
         font-size: 1rem;
         cursor: pointer;
+        box-shadow:
+          0 10px 24px rgba(20, 83, 45, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition:
+          transform 0.18s var(--ease-apple),
+          filter 0.18s ease,
+          opacity 0.18s ease;
+      }
+      .place:not(:disabled):hover {
+        filter: brightness(1.08);
+      }
+      .place:not(:disabled):active {
+        transform: scale(0.98);
       }
       .place:disabled {
         opacity: 0.6;
@@ -286,12 +327,16 @@ export const DELIVERY_SLOTS = [
         color: #94a3b8;
       }
       .delivery-box {
-        background: #f7fbef;
-        border: 1px solid #d9e8c8;
-        border-radius: 13px;
-        padding: 11px 13px;
+        background: var(--glass-bg-tint);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid rgba(101, 163, 13, 0.24);
+        border-radius: 16px;
+        padding: 13px 15px;
         font-size: 0.84rem;
+        line-height: 1.45;
         margin-bottom: 14px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .delivery-box p {
         margin: 0 0 8px;
@@ -302,8 +347,9 @@ export const DELIVERY_SLOTS = [
       }
       .progress {
         height: 9px;
-        background: #e2e8f0;
-        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.18);
+        box-shadow: inset 0 1px 3px rgba(20, 50, 30, 0.12);
+        border-radius: var(--radius-pill);
         overflow: hidden;
       }
       .progress-fill {
@@ -322,26 +368,41 @@ export const DELIVERY_SLOTS = [
       }
       .coupon-row button {
         border: 0;
-        background: #65a30d;
+        background: var(--bb-green-600);
         color: #fff;
-        border-radius: 10px;
-        padding: 10px 15px;
+        border-radius: 14px;
+        padding: 10px 17px;
         font: inherit;
         font-weight: 700;
         cursor: pointer;
+        box-shadow:
+          0 5px 14px rgba(101, 163, 13, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        transition:
+          transform 0.15s var(--ease-apple),
+          filter 0.15s ease;
+      }
+      .coupon-row button:hover {
+        filter: brightness(1.07);
+      }
+      .coupon-row button:active {
+        transform: scale(0.97);
       }
       .applied {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-        border-radius: 10px;
-        padding: 10px 12px;
+        background: rgba(240, 253, 244, 0.82);
+        -webkit-backdrop-filter: var(--glass-blur-soft);
+        backdrop-filter: var(--glass-blur-soft);
+        border: 1px solid rgba(21, 128, 61, 0.28);
+        border-radius: 14px;
+        padding: 11px 13px;
         font-weight: 700;
         color: #166534;
         font-size: 0.88rem;
         margin-bottom: 12px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .applied button {
         border: 0;
@@ -362,7 +423,7 @@ export const DELIVERY_SLOTS = [
         font-weight: 700;
       }
       .bill .total {
-        border-top: 1px solid #e5eadf;
+        border-top: 1px solid var(--glass-border);
         margin-top: 6px;
         padding-top: 12px;
         font-weight: 800;
@@ -372,9 +433,12 @@ export const DELIVERY_SLOTS = [
         text-align: center;
         color: #475569;
         padding: 56px 16px;
-        background: #fff;
-        border: 1px solid #e5eadf;
-        border-radius: 18px;
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-panel);
+        box-shadow: var(--glass-shadow);
       }
       .empty-icon {
         font-size: 2.8rem;
@@ -383,12 +447,24 @@ export const DELIVERY_SLOTS = [
       .empty a {
         display: inline-block;
         margin-top: 12px;
-        background: #14532d;
+        background: var(--bb-green-900);
         color: #fff;
         text-decoration: none;
-        border-radius: 999px;
-        padding: 11px 20px;
+        border-radius: var(--radius-pill);
+        padding: 12px 22px;
         font-weight: 700;
+        box-shadow:
+          0 8px 20px rgba(20, 83, 45, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition:
+          transform 0.18s var(--ease-apple),
+          filter 0.18s ease;
+      }
+      .empty a:hover {
+        filter: brightness(1.08);
+      }
+      .empty a:active {
+        transform: scale(0.97);
       }
     `,
   ],
