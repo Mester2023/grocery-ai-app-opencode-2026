@@ -1,0 +1,22 @@
+{
+  "name": "grocery-ai-deploy",
+  "version": "1.0.0",
+  "description": "Milestone 4 deploy engine: Turso migration, end-to-end verification (--dry-run), and production deploy orchestration for the BigBasket-style grocery AI app.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "migrate": "node scripts/migrate-turso.mjs",
+    "migrate:dry": "node scripts/migrate-turso.mjs --dry-run",
+    "verify": "node scripts/verify.mjs",
+    "verify:dry": "node scripts/verify.mjs --dry-run",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:production": "node scripts/deploy.mjs --env=production",
+    "deploy:dry": "node scripts/deploy.mjs --dry-run --env=staging"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}
