@@ -1,0 +1,21 @@
+<app-header
+  [categories]="categories"
+  [activeCategory]="filters.activeCategory()"
+  [searchQuery]="filters.searchQuery()"
+  (categorySelected)="onCategorySelected($event)"
+  (searchChanged)="filters.setSearch($event)"
+/>
+
+<router-outlet />
+
+<footer class="footer">
+  <span>🛒 BigBasket-style AI groceries · Backend: http://localhost:8000/api</span>
+  <span>Delivery: ₹10 on orders ₹1,499+ after discount, else ₹130 (matches backend pricing).</span>
+</footer>
+
+<app-cart-drawer />
+<app-ai-recipe-modal [open]="cart.aiRecipeOpen()" (closed)="cart.aiRecipeOpen.set(false)" />
+<app-substitutes-modal
+  [variantId]="cart.substitutesVariantId()"
+  (closed)="cart.substitutesVariantId.set(null)"
+/>

@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+.footer {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  border-top: 1px solid #e5eadf;
+}

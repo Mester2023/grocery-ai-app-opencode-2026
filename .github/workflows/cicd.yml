@@ -1,0 +1,125 @@
+# Milestone 4 CI/CD pipeline.
+#
+# - Pull requests  -> `node deploy/scripts/verify.mjs --dry-run`
+#   (backend typecheck + tests, Angular production build, server smoke test,
+#    read-only Turso checks when credentials are available; no Turso writes,
+#    no deployment). Fork PRs have no secrets, so Turso row checks SKIP in
+#    dry-run mode by design — everything else still gates the PR.
+# - Push to `main` -> `node deploy/scripts/deploy.mjs --env=production`
+#   (full verify gate, then Turso migration via migrate-turso.mjs, then the
+#    frontend artifact is uploaded below).
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   TURSO_DATABASE_URL, TURSO_AUTH_TOKEN   (used by deploy + read-only verify)
+#   LLM_API_KEY                            (optional; backend falls back offline)
+#
+# This repo has no PaaS target configured, so the deploy job verifies,
+# migrates, builds, and publishes frontend/dist/grocery-ai-app as an
+# artifact. To serve it: run the backend (`cd backend && npm start`,
+# listens on PORT ?? 8000) and point a static host at the dist directory.
+
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cicd-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify (dry-run)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Install deploy dependencies
+        working-directory: deploy
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Verify all milestones (dry-run)
+        env:
+          # Empty on fork PRs; verify.mjs --dry-run SKIPs Turso row checks then.
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: node deploy/scripts/verify.mjs --dry-run
+
+  deploy:
+    name: Deploy (production)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Install deploy dependencies
+        working-directory: deploy
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Deploy to production
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: node deploy/scripts/deploy.mjs --env=production
+
+      - name: Upload frontend build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist-${{ github.sha }}
+          path: frontend/dist/grocery-ai-app
+          if-no-files-found: error
+          retention-days: 14

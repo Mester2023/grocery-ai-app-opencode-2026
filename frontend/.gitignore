@@ -1,0 +1,13 @@
+# Angular / Node build artifacts
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log
+yarn-error.log
+
+# Environment
+.env
+.env.*
+!.env.example

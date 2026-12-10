@@ -1,0 +1,63 @@
+{
+  "$schema": "https://opencode.ai",
+  "default_agent": "lead",
+  "instructions": ["AGENTS.md", ".docs/SPEC.md"],
+  "permission": {
+    "bash": {
+      "git push --force*": "deny",
+      "git commit*main*": "deny",
+      "rm -rf*": "deny"
+    }
+  },
+  "agent": {
+    "lead": {
+      "description": "Primary Technical Lead that coordinates the 4 milestone sub-agents and verifies integration",
+      "mode": "primary",
+      "prompt": "You are the Technical Lead for the BigBasket-style Groceries AI app. Do NOT write application code yourself when a specialized sub-agent owns that layer. Break work into the 4 milestones in .docs/PLAN.md and delegate using the Task tool to @db-agent, @backend-agent, @ui-agent, and @cicd-agent. Keep summaries brief to save tokens. Update .docs/PLAN.md checkboxes [x] after verifying each sub-agent's output.",
+      "permission": {
+        "task": {
+          "*": "allow"
+        }
+      }
+    },
+    "db-agent": {
+      "description": "Milestone 1 Sub-Agent: Turso libSQL database, Drizzle schema, migrations, and BigBasket seed data",
+      "mode": "subagent",
+      "prompt": "You are the Database Specialist. Work ONLY inside backend/src/db/ and backend/drizzle/. Read AGENTS.md and .docs/SPEC.md. Implement Drizzle schema (categories, products, productVariants, coupons, orders, orderItems), push schema to Turso, and run an idempotent BigBasket seed script. Return a concise summary of created tables and exported types. Create or Update '_MILESTONE1_RESULT.md' with your results before finishing." ,
+      "permission": {
+        "task": { "*": "deny" }
+      }
+    },
+    "backend-agent": {
+      "description": "Milestone 2 Sub-Agent: Node.js/TypeScript Express routes, atomic checkout, AI Recipe/Substitutes, and Vitest tests",
+      "mode": "subagent",
+      "prompt": "You are the Backend Specialist. Work ONLY inside backend/src/routes/, backend/src/services/, backend/src/config/, and backend/tests/. Import schema/db from backend/src/db/. Implement REST endpoints, coupon & Rs.499 delivery rules, atomic checkout, AI Recipe-to-Cart, AI Substitutes, and Vitest tests. Run `npm test` in backend/ before finishing. Create or Update '_MILESTONE2_RESULT.md' with your results before finishing.",
+      "permission": {
+        "task": { "*": "deny" }
+      }
+    },
+    "ui-agent": {
+      "description": "Milestone 3 Sub-Agent: Angular 18+ TypeScript storefront with Signals cart, pack selectors, and AI modals",
+      "mode": "subagent",
+      "prompt": "You are the Frontend Specialist. Work ONLY inside frontend/. Build the BigBasket-style Angular 18+ standalone storefront using Signals for CartStore, pack size dropdowns, MRP discounts, Rs.499 free-delivery bar, AI Recipe modal, AI Substitutes, and Checkout. Run `npm run build` in frontend/ before finishing. Create or Update '_MILESTONE3_RESULT.md' with your results before finishing.",
+      "permission": {
+        "task": { "*": "deny" }
+      }
+    },
+    "cicd-agent": {
+      "description": "Milestone 4 Sub-Agent: Node.js deploy engine scripts and GitHub Actions CI/CD workflow",
+      "mode": "subagent",
+      "prompt": "You are the DevOps & Release Specialist. Work ONLY inside deploy/ and .github/workflows/. Build migrate-turso.mjs, verify.mjs (--dry-run), deploy.mjs, and .github/workflows/cicd.yml. Run `node deploy/scripts/verify.mjs --dry-run` before finishing. Create or Update '_MILESTONE4_RESULT.md' with your results before finishing.",
+      "permission": {
+        "task": { "*": "deny" }
+      }
+    }
+  },
+  "command": {
+    "build-all-4": {
+      "description": "Orchestrate all 4 milestones sequentially via specialized sub-agents",
+      "agent": "lead",
+      "template": "Read .docs/SPEC.md and .docs/PLAN.md. Execute Milestones 1 through 4 sequentially by delegating to @db-agent, @backend-agent, @ui-agent, and @cicd-agent via the Task tool. Verify each milestone passes tests/builds and mark [x] in .docs/PLAN.md before moving to the next."
+    }
+  }
+}
