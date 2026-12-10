@@ -61,9 +61,11 @@ The static frontend is live at
 `.github/workflows/pages.yml` (push to `main` touching `frontend/**`, or
 manual dispatch). Pages cannot run the Node/Express + Turso backend in
 `backend/` — for live product/AI/order data, host the backend separately
-(Render/Railway/Fly/VM), set the repo variable `API_BASE_URL` to
-`https://<hosted-backend>/api` (Settings → Secrets and variables → Actions →
-Variables), and re-run the Pages workflow. Details: `deploy/README.md`.
+first (one-click Render Blueprint: `render.yaml` at the repo root, see
+`deploy/README.md` → "Host the backend (get your `API_BASE_URL`)"), then
+set the repo variable `API_BASE_URL` to `https://<hosted-backend>/api`
+(Settings → Secrets and variables → Actions → Variables) and re-run the
+Pages workflow. Details: `deploy/README.md`.
 
 ## Additional Resources
 

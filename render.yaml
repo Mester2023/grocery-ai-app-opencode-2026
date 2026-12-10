@@ -1,0 +1,48 @@
+# Render Blueprint — backend only (`backend/`, Node/Express + Turso).
+#
+# The Angular frontend is NOT deployed here: it stays on GitHub Pages
+# (.github/workflows/pages.yml). This Blueprint exists solely so hosting
+# the backend is a one-click action for the repo owner:
+#
+#   1. Open https://dashboard.render.com/blueprint/new?repo=https://github.com/Mester2023/grocery-ai-app-opencode-2026
+#      (or: Render Dashboard -> New -> Blueprint -> connect this repo).
+#   2. Enter the prompted secrets (marked `sync: false` below):
+#      TURSO_DATABASE_URL, TURSO_AUTH_TOKEN (values from the local root
+#      .env — never commit them, never paste them into chat),
+#      LLM_API_KEY (optional; leave empty for the offline AI fallback).
+#   3. Apply, wait for the deploy to go live, copy the service URL
+#      (e.g. https://grocery-ai-app-backend.onrender.com).
+#   4. Set the GitHub repo variable API_BASE_URL=<service URL>/api and
+#      re-run the Pages workflow. See deploy/README.md.
+#
+# Schema follows Render's current Blueprint spec
+# (https://render.com/docs/blueprint-spec): `runtime` (not the deprecated
+# `env`), `plan: free` for web services, `sync: false` prompts for secret
+# values at initial Blueprint creation only.
+services:
+  - type: web
+    name: grocery-ai-app-backend
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    # `tsx` (backend's `npm start` = `tsx src/server.ts`) is a
+    # devDependency, so devDependencies MUST be installed at runtime.
+    # `--include=dev` overrides npm's NODE_ENV=production pruning, and
+    # `npm ci` installs exactly from backend/package-lock.json.
+    buildCommand: npm ci --include=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      # PORT is intentionally NOT set here: Render injects PORT
+      # automatically and backend/src/server.ts listens on
+      # `process.env.PORT ?? 8000`. Hardcoding a value would conflict.
+      - key: NODE_ENV
+        value: production
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      # Optional: empty/unset keeps the backend's offline AI fallback.
+      - key: LLM_API_KEY
+        sync: false

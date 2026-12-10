@@ -49,6 +49,38 @@ cd backend && npm start          # tsx src/server.ts → http://localhost:8000
 # the UI calls http://localhost:8000/api (frontend/src/app/core/api.config.ts)
 ```
 
+## Host the backend (get your `API_BASE_URL`) — Render Blueprint
+
+No backend is hosted yet, and GitHub Pages cannot run one. The repo-root
+`render.yaml` is a one-click [Render Blueprint](https://render.com/docs/infrastructure-as-code)
+for the `backend/` service only (Node runtime, free plan, region
+`singapore`, health check `/health`). It installs with
+`npm ci --include=dev` because `npm start` runs `tsx` (a devDependency),
+starts with `npm start`, and leaves `PORT` unset so Render's injected
+`PORT` is used (`backend/src/server.ts` listens on `PORT ?? 8000`).
+
+1. Open the Blueprint deep link (or use Dashboard → **New → Blueprint**
+   and connect this repo):
+   <https://dashboard.render.com/blueprint/new?repo=https://github.com/Mester2023/grocery-ai-app-opencode-2026>
+   Sign in / complete GitHub OAuth if prompted.
+2. When prompted for the `sync: false` variables, paste values **in the
+   Render Dashboard only** — never commit them or paste them into chat:
+   `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` from the repo-root `.env`;
+   `LLM_API_KEY` is optional (empty = offline AI fallback).
+3. Click **Apply** and wait for the deploy to go live. Copy the service
+   URL from the dashboard, e.g.
+   `https://grocery-ai-app-backend.onrender.com` (if that name was taken,
+   Render shows a suffixed variant — always copy the real URL).
+   Sanity-check it: `<service URL>/health` → `{"status":"ok"}`.
+4. Point the live frontend at it: set the GitHub repository variable
+   `API_BASE_URL=<service URL>/api` (Settings → Secrets and variables →
+   Actions → Variables), then re-run the **Deploy GitHub Pages**
+   workflow (Actions → Deploy GitHub Pages → Run workflow); the next
+   Pages build rewrites `environment.prod.ts` from that variable.
+
+Free-plan note: Render free web services spin down when idle and take
+~a minute to wake on the first request after idle — expected, not an error.
+
 ## GitHub Pages (static frontend only)
 
 `.github/workflows/pages.yml` deploys the Angular frontend to
