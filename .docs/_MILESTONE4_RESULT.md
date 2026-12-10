@@ -190,3 +190,52 @@ Extra validations run outside the gate:
   `git push -u origin feat/milestone-1-backend-core`, then open a PR to
   `main` (requires `main` to exist on the remote).
 - Commit SHA and staged-file count reported to the lead in session handoff.
+
+## GitHub Pages go-live (follow-up, 2026-12-10)
+
+- **Pages enabled** via `gh api --method POST repos/.../pages
+  -f build_type=workflow` → `build_type=workflow`, `public=true`,
+  `html_url=https://mester2023.github.io/grocery-ai-app-opencode-2026/`.
+  Previously `GET /pages` returned 404.
+- **New workflow `.github/workflows/pages.yml`** (independent of the
+  Turso-gated `cicd.yml`, which is unchanged): push to `main` path-filtered
+  to `frontend/**` + the workflow itself, plus `workflow_dispatch`;
+  permissions `contents: read, pages: write, id-token: write`;
+  concurrency group `pages` (no cancel, so deploys never race); checkout v4,
+  setup-node 22 + npm cache on the frontend lockfile, `npm ci`, production
+  build with `--base-href /grocery-ai-app-opencode-2026/`, SPA fallback
+  (`index.html` → `404.html`) + `.nojekyll`, then
+  `configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`
+  (build/deploy split jobs, `github-pages` environment).
+- **API base is deploy-configurable:** new
+  `frontend/src/environments/environment.ts` +
+  `environment.prod.ts` wired through `angular.json` production
+  `fileReplacements` into `src/app/core/api.config.ts` (the `API_BASE_URL`
+  token factory now returns `environment.apiBaseUrl`). Local/dev and the
+  committed prod fallback remain `http://localhost:8000/api`. In the Pages
+  workflow, when repo variable `API_BASE_URL` (`${{ vars.API_BASE_URL }}`)
+  is set, `environment.prod.ts` is rewritten in CI (never committed) before
+  the build; when unset, the localhost placeholder ships. Tiny deploy-
+  necessary UI touches: footer (`app.html`/`app.ts`) now displays the
+  injected `API_BASE_URL` instead of a hardcoded localhost string, and the
+  `api.service.ts` network-error text no longer hardcodes localhost.
+- **Local verification before push:** production build with
+  `--base-href /grocery-ai-app-opencode-2026/` PASS (output
+  `frontend/dist/grocery-ai-app/browser/`, correct `<base href>`,
+  `.nojekyll` copied from `frontend/public/`); frontend tests PASS
+  (6/6, `ng test`); built CSS contains the frosted-glass token
+  `blur(24px) saturate(1.8)`; `pages.yml` parses as valid YAML; the
+  `API_BASE_URL` CI rewrite logic was exercised locally with a dummy URL
+  (then the committed prod file restored).
+- **`node deploy/scripts/verify.mjs --dry-run`: PASS 19/19, exit 0**
+  (M1 4, M2 5, M3 3, M4 7) — re-run for this go-live after the environment
+  wiring; no Turso writes, no deployment side effects from the gate itself.
+- **Limitation:** GitHub Pages is STATIC ONLY — it cannot run the
+  Express/Turso backend (`backend/`, :8000). The storefront UI is live on
+  Pages, but product/AI/order data requires hosting the backend separately
+  (Render/Railway/Fly/VM) and setting repo variable
+  `API_BASE_URL=https://<hosted-backend>/api`, then re-running the Pages
+  workflow. Documented in `pages.yml` header, `deploy/README.md`,
+  `frontend/README.md`, and root `README.md`.
+- Live URL / workflow run / commit SHAs: appended after push + Pages
+  deployment below in this file's follow-up, and reported to the lead.

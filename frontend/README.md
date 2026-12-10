@@ -1,8 +1,13 @@
 # BigBasket-Style AI Storefront — Frontend (Milestone 3)
 
 Angular 22 (standalone components, “18+” per plan) + Signals storefront for the
-TypeScript/Express/Turso backend. All backend calls go to
-`http://localhost:8000/api` (`src/app/core/api.config.ts` → `API_BASE_URL`).
+TypeScript/Express/Turso backend. All backend calls use `API_BASE_URL`
+(`src/app/core/api.config.ts`), resolved from
+`src/environments/environment.ts` (dev) / `environment.prod.ts` (production,
+via `fileReplacements` in `angular.json`). Default is
+`http://localhost:8000/api`; on GitHub Pages the prod file is rewritten in CI
+from the `API_BASE_URL` repository variable when set (see `deploy/README.md`
+— Pages is static-only and cannot run the backend).
 
 ## Run / build
 

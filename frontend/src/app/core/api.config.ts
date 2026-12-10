@@ -1,9 +1,18 @@
 import { InjectionToken } from '@angular/core';
+import { environment } from '../../environments/environment';
 
-/** Backend API base — Milestone 3 plan contract. */
+/**
+ * Backend API base — Milestone 3 plan contract.
+ *
+ * Deploy-configurable via Angular environments: dev uses
+ * `src/environments/environment.ts`, production builds swap in
+ * `environment.prod.ts` (angular.json `fileReplacements`). The GitHub
+ * Pages workflow rewrites the prod file from the `API_BASE_URL` repo
+ * variable when set; otherwise the localhost default below is used.
+ */
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
-  factory: () => 'http://localhost:8000/api',
+  factory: () => environment.apiBaseUrl,
 });
 
 /**

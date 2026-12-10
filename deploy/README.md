@@ -49,6 +49,31 @@ cd backend && npm start          # tsx src/server.ts → http://localhost:8000
 # the UI calls http://localhost:8000/api (frontend/src/app/core/api.config.ts)
 ```
 
+## GitHub Pages (static frontend only)
+
+`.github/workflows/pages.yml` deploys the Angular frontend to
+<https://mester2023.github.io/grocery-ai-app-opencode-2026/> on pushes to
+`main` that touch `frontend/**` (or manually via `workflow_dispatch`). It is
+independent of `cicd.yml` and needs **no Turso/LLM secrets**. The build uses
+`--base-href /grocery-ai-app-opencode-2026/` and copies `index.html` to
+`404.html` for SPA routing.
+
+**Limitation:** GitHub Pages is static-only — it cannot run the
+Node/Express backend (`backend/`, :8000) or Turso. The live UI will render,
+but product/AI/order calls need a separately hosted backend
+(Render/Railway/Fly/VM). Host it, then set the repository variable
+(Settings → Secrets and variables → Actions → Variables):
+
+```
+API_BASE_URL=https://<your-hosted-backend>/api
+```
+
+The Pages workflow rewrites `frontend/src/environments/environment.prod.ts`
+in CI from `${{ vars.API_BASE_URL }}` when set (unset → localhost
+placeholder) and the next Pages run ships that API origin. Local dev is
+unchanged: `environment.ts` / the prod fallback both default to
+`http://localhost:8000/api` (`src/app/core/api.config.ts`).
+
 ## Pricing rule (do not change here)
 
 Free delivery is **₹10 fee when `(subtotal − discount) ≥ ₹1,499`, else ₹130**

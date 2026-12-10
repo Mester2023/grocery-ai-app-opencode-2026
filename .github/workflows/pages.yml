@@ -1,0 +1,124 @@
+# GitHub Pages deployment — STATIC FRONTEND ONLY.
+#
+# Lives at https://mester2023.github.io/grocery-ai-app-opencode-2026/
+#
+# This workflow is deliberately INDEPENDENT of cicd.yml: it needs no
+# Turso/LLM secrets and must never be blocked by them. cicd.yml keeps
+# owning PR verification + the Turso-gated production deploy job.
+#
+# LIMITATION (important): GitHub Pages hosts only static files. It cannot
+# run the Node/Express backend in `backend/` (port 8000, Turso, AI calls),
+# so product/AI/order data will NOT load from Pages until that backend is
+# hosted separately (Render / Railway / Fly / VM) and its URL is configured:
+#
+#   Settings -> Secrets and variables -> Actions -> Variables
+#   API_BASE_URL = https://<your-hosted-backend>/api
+#
+# When that repo variable is set, the "Configure production API base URL"
+# step below rewrites frontend/src/environments/environment.prod.ts in CI
+# (never committed) from `${{ vars.API_BASE_URL }}` before building, then
+# redeploy by re-running this workflow (Actions -> Deploy GitHub Pages ->
+# Run workflow) or pushing a frontend change. When it is unset, the build
+# falls back to the committed localhost placeholder
+# (http://localhost:8000/api in environment.prod.ts), which is only useful
+# for local dev — Pages visitors' browsers cannot reach their own localhost
+# backend, hence the separate-hosting requirement above.
+#
+# Project-subpath note: this repo is served from
+# /grocery-ai-app-opencode-2026/, so the Angular build MUST use
+# --base-href /grocery-ai-app-opencode-2026/ (local `ng serve` is unaffected).
+# SPA fallback: built index.html is copied to 404.html in the artifact so
+# client-side routes (/checkout, /track/:orderNumber) survive a refresh /
+# direct visit on GitHub Pages.
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (Angular, project base href)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # Rewrite the PRODUCTION environment only, and only in CI, when the
+      # API_BASE_URL repo variable is set. JSON.stringify escapes the URL
+      # safely for TS. Unset/empty -> keep committed localhost placeholder.
+      - name: Configure production API base URL (from vars.API_BASE_URL)
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          node -e "const fs=require('fs'); const url=(process.env.API_BASE_URL||'').trim(); if(url){ fs.writeFileSync('frontend/src/environments/environment.prod.ts', 'export const environment = { production: true, apiBaseUrl: ' + JSON.stringify(url) + ' };\n'); console.log('API_BASE_URL from repo variables ->', url); } else { console.log('vars.API_BASE_URL is unset; keeping committed localhost placeholder in environment.prod.ts'); }"
+
+      - name: Build Angular (production, GitHub Pages subpath)
+        working-directory: frontend
+        run: npm run build -- --configuration production --base-href /grocery-ai-app-opencode-2026/
+
+      # Angular application builder emits <output>/browser/ by default;
+      # fall back to the output root if a future builder does not.
+      - name: Prepare Pages artifact (SPA 404 fallback + .nojekyll)
+        id: artifact
+        run: |
+          dist="frontend/dist/grocery-ai-app/browser"
+          if [ ! -f "$dist/index.html" ]; then dist="frontend/dist/grocery-ai-app"; fi
+          echo "Artifact dir: $dist"
+          echo "path=$dist" >> "$GITHUB_OUTPUT"
+          test -f "$dist/index.html"
+          grep -q '<base href="/grocery-ai-app-opencode-2026/">' "$dist/index.html"
+          cp "$dist/index.html" "$dist/404.html"
+          touch "$dist/.nojekyll"
+          ls -la "$dist"
+
+      # Pages itself is enabled out-of-band via:
+      #   gh api --method POST repos/{owner}/{repo}/pages -f build_type=workflow
+      # (configure-pages `enablement: true` requires a non-GITHUB_TOKEN token,
+      # so it is intentionally not used here.)
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.artifact.outputs.path }}
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

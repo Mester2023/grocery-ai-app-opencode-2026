@@ -4,6 +4,7 @@ import { AiRecipeModalComponent } from './components/ai-recipe-modal/ai-recipe-m
 import { CartDrawerComponent } from './components/cart-drawer/cart-drawer.component';
 import { HeaderComponent } from './components/header/header.component';
 import { SubstitutesModalComponent } from './components/substitutes-modal/substitutes-modal.component';
+import { API_BASE_URL } from './core/api.config';
 import { CATEGORIES } from './pages/shop/shop.component';
 import { CartStore } from './store/cart.store';
 import { FiltersStore } from './store/filters.store';
@@ -22,6 +23,7 @@ import { FiltersStore } from './store/filters.store';
 })
 export class App {
   readonly categories = CATEGORIES;
+  readonly apiBaseUrl = inject(API_BASE_URL);
   readonly cart = inject(CartStore);
   readonly filters = inject(FiltersStore);
   private readonly router = inject(Router);

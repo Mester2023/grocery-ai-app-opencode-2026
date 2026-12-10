@@ -54,6 +54,17 @@ ng e2e
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
+## Live site (GitHub Pages)
+
+The static frontend is live at
+<https://mester2023.github.io/grocery-ai-app-opencode-2026/> via
+`.github/workflows/pages.yml` (push to `main` touching `frontend/**`, or
+manual dispatch). Pages cannot run the Node/Express + Turso backend in
+`backend/` — for live product/AI/order data, host the backend separately
+(Render/Railway/Fly/VM), set the repo variable `API_BASE_URL` to
+`https://<hosted-backend>/api` (Settings → Secrets and variables → Actions →
+Variables), and re-run the Pages workflow. Details: `deploy/README.md`.
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

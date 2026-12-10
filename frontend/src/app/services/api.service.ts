@@ -64,7 +64,7 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
   if (err instanceof HttpErrorResponse) {
     const body = err.error as { error?: unknown; message?: unknown } | null;
     if (err.status === 0) {
-      return 'Cannot reach the backend at http://localhost:8000. Is it running? (see README)';
+      return 'Cannot reach the backend API. Is the backend running (locally on :8000, or hosted and API_BASE_URL set for this build)? (see README)';
     }
     if (err.status === 409 && body?.error === 'Insufficient stock') {
       const b = err.error as { requested?: number; available?: number };
