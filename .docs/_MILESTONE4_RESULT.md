@@ -239,3 +239,38 @@ Extra validations run outside the gate:
   `frontend/README.md`, and root `README.md`.
 - Live URL / workflow run / commit SHAs: appended after push + Pages
   deployment below in this file's follow-up, and reported to the lead.
+- **Commits pushed to `origin main`:**
+  `36c7f846c91f1bccaa8190eac74c41ff9aabf333`
+  (`feat(frontend): frosted-glass UI refinement (BigBasket theme retained)`,
+  13 files) and
+  `6e678fda18cefe88482dd9345afc10be5ecdcc16`
+  (`feat(deploy): GitHub Pages workflow, deploy-configurable API base URL`,
+  13 files). Push: `3585de7..6e678fd main -> main`, exit 0. No `.env`,
+  secrets, `node_modules`, or `dist` staged (gitignore verified).
+- **Pages workflow run:** `48574148616` — **success** (build 22s + deploy
+  9s), auto-triggered by the push (path filter matched `frontend/**` +
+  `pages.yml`). URL:
+  <https://github.com/Mester2023/grocery-ai-app-opencode-2026/actions/runs/48574148616>.
+  Only annotation: Node 20 deprecation notice for the v4/v5 actions
+  (forced onto Node 24 by GitHub; non-blocking).
+- **Live verification (curl/PowerShell, 2026-12-10):**
+  `GET https://mester2023.github.io/grocery-ai-app-opencode-2026/` →
+  **HTTP 200** on first attempt (4715 bytes), containing
+  `<base href="/grocery-ai-app-opencode-2026/">`. Assets resolve:
+  `main-4HTP3LHL.js` 200 (406035 B), `styles-2U3L2VUF.css` 200,
+  `404.html` 200, `.nojekyll` 200, `favicon.ico` 200. Live `styles.css`
+  contains `blur(24px) saturate(1.8)` (frosted-glass token served).
+  Deep link `/checkout` returns HTTP 404 *with the SPA `index.html` body*
+  (correct `<base href>` + `<app-root>`) — standard GitHub Pages custom-404
+  behaviour; the Angular router boots from it.
+- **Independent CI/CD note:** the same push triggered `cicd.yml` run
+  `48574148825`, which **failed as pre-existing/designed**: the strict
+  production verify FAILs with "no Turso URL configured" because repo
+  secrets `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` are not set in GitHub
+  (documented since M4 issue #1). The Pages workflow needed no secrets and
+  succeeded regardless — the independence this go-live required. `cicd.yml`
+  itself was not modified.
+- **Remaining manual step for live data (not done here):** host `backend/`
+  separately (Render/Railway/Fly/VM), set repo variable
+  `API_BASE_URL=https://<hosted-backend>/api`, re-run the Pages workflow.
+  Until then the Pages build ships the localhost API placeholder.
